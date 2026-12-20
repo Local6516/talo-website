@@ -1,0 +1,8 @@
+# Old addresses that should still work. Each line sends an old address to a page or file on this site:
+#   /old/ -> /new/
+/home/ -> /
+/cart/ -> /
+/join/ -> /join-talo/
+/fairshare/ -> /talo-fairshare/
+/contract/ -> /our-contract/
+/travel-guidance/ -> /travel-guidance-25-26/
