@@ -29,6 +29,7 @@ PARTS = {
     'header': '  <!-- SHARED HEADER: edit shared/header.html -->\n',
     'footer': '  <!-- SHARED FOOTER: edit shared/footer.html -->\n',
 }
+UNSAFE = re.compile(r'<\s*(script|iframe|frame|object|embed|base|form|link|meta|style)\b|\son\w+\s*=|javascript:', re.I)
 # Links that start at the top of this site: href="/...", src="/..." (but not "//other-site")
 LINK = re.compile(r'((?:href|src|action|poster)=")(/(?!/)[^"]*)(")')
 # The same addresses inside the form scripts
@@ -121,6 +122,11 @@ def with_shared_parts(text, rel):
         if text.count(marker) != 1:
             raise SystemExit('pages/%s needs this line exactly once:\n%s' % (rel, marker))
         shared = read(os.path.join(HERE, 'shared', part + '.html')).rstrip('\n') + '\n'
+        # The header and footer also appear on the two form pages, so they may not hold anything that runs
+        # or loads another page there (scripts, frames, on...= actions). Plain text, links and pictures are fine.
+        bad = UNSAFE.search(shared)
+        if bad:
+            raise SystemExit('Not published. shared/%s.html may not contain %r: it would run on the form pages too.' % (part, bad.group(0)))
         if part == 'header':   # marks the page you are on in the menu
             here = 'href="/%s/"' % os.path.dirname(rel)
             shared = shared.replace(here, here + ' aria-current="page"')

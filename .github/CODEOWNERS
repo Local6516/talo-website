@@ -1,0 +1,11 @@
+# Changes to these files need approval from Local 6516 (the Local6516 account) before they go live.
+# They are the membership and fair share forms, the two pages that show them, and the files that build
+# and publish the site (a change to any of those could change the forms too). Everything else can be
+# changed by any collaborator.
+/forms/                         @Local6516
+/pages/join-talo/               @Local6516
+/pages/talo-fairshare/          @Local6516
+/pages/assets/site.js           @Local6516
+/build_site.py                  @Local6516
+/old-addresses.txt              @Local6516
+/.github/                       @Local6516
