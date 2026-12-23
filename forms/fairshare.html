@@ -4,9 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TALO Fair Share Fee Form</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
   <style>
     :root {
       --bg: #025855;
@@ -16,7 +14,7 @@
       --border: #d5d9e0;
       --accent: #025855;
       --accent-hover: #023b38;
-      --error: #e34234;
+      --error: #c62828;
       --radius: 10px;
     }
 
@@ -59,6 +57,8 @@
       margin: 0 0 4px;
       font-size: 1.6rem;
     }
+
+    .progress-label:focus { outline: none; }
 
     .progress-label {
       margin: 0 0 8px;
@@ -302,6 +302,14 @@
       letter-spacing: 0.06em;
     }
 
+    .privacy-note { margin-top: 18px; }
+    .privacy-note a { color: var(--accent); }
+    /* Box outlines dark enough to see (3:1) */
+    .field input:not(:focus):not(:user-invalid):not([aria-invalid="true"]), .field select:not(:focus), .checkbox { border-color: #85808a; }
+    .sig-choice { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 4px 0 10px; }
+    .sig-choice label { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; font-weight: 500; cursor: pointer; }
+    .sig-choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+
     .sig-canvas {
       display: block;
       width: 100%;
@@ -314,7 +322,7 @@
     }
 
     .sig-canvas:focus-visible {
-      outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
 
@@ -388,7 +396,7 @@
     .error-msg[hidden] { display: none; }
 
     input:focus-visible, button:focus-visible {
-      outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
 
@@ -469,7 +477,7 @@
       <label>Website <input type="text" name="contact_website" tabindex="-1" autocomplete="off" value=""></label>
     </div>
     <h1 class="form-title">TALO Fair Share Fee Form</h1>
-    <p class="progress-label" id="progress-label" hidden>Section 1 of 4</p>
+    <p class="progress-label" id="progress-label" tabindex="-1" hidden>Section 1 of 4</p>
     <div class="progress-bar" id="progress-bar" aria-hidden="true" hidden>
       <div class="progress-fill" id="progress-fill"></div>
     </div>
@@ -893,13 +901,24 @@
       <p class="error-msg" id="auth-fsf-error" role="alert" hidden>Please check the box to agree to authorize Fair Share Fee deduction.</p>
 
       <span class="sig-label" id="sig-member-label">SIGNATURE <span class="req" aria-hidden="true">*</span></span>
-      <canvas class="sig-canvas" id="sig-member" tabindex="-1" role="img"
-              aria-labelledby="sig-member-label"></canvas>
-      <div class="sig-actions">
-        <p class="hint">Draw your signature above using your mouse, finger, or stylus. This signature authorizes Fair Share Fee deduction.</p>
-        <button type="button" class="secondary" id="clear-member">Clear</button>
+      <div class="sig-choice" role="radiogroup" aria-label="How would you like to sign?">
+        <label><input type="radio" id="sig-member-draw" name="sig_member_mode" value="draw" checked> Draw my signature</label>
+        <label><input type="radio" id="sig-member-type" name="sig_member_mode" value="type"> Type my signature</label>
       </div>
-      <p class="error-msg" id="sig-member-error" role="alert" hidden>Please sign in the box above to authorize Fair Share Fee deduction.</p>
+      <div id="sig-member-draw-box">
+        <canvas class="sig-canvas" id="sig-member" tabindex="-1" role="img"
+                aria-labelledby="sig-member-label"></canvas>
+        <div class="sig-actions">
+          <p class="hint">Draw your signature above using your mouse, finger, or stylus. This signature authorizes Fair Share Fee deduction.</p>
+          <button type="button" class="secondary" id="clear-member">Clear</button>
+        </div>
+      </div>
+      <div class="field" id="sig-member-type-box" hidden>
+        <label for="sig-member-name">Type your full name to sign <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="sig-member-name" autocomplete="off" maxlength="80" aria-describedby="sig-member-name-hint sig-member-error">
+        <p class="hint" id="sig-member-name-hint">Your typed name counts as your signature, the same as if you had drawn it. It authorizes Fair Share Fee deduction.</p>
+      </div>
+      <p class="error-msg" id="sig-member-error" role="alert" hidden>Please draw or type your signature above to authorize Fair Share Fee deduction.</p>
 
       <input type="hidden" name="signature" id="signature-data">
       <input type="hidden" name="authorization_date" id="authorization-date">
@@ -911,6 +930,7 @@
       <button type="button" id="next-btn">Next</button>
       <button type="submit" id="submit-btn" hidden>Submit</button>
     </div>
+    <p class="hint privacy-note">See our <a href="/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a> for how TALO uses and protects your information.</p>
     <p class="error-msg" id="submit-error" role="alert" hidden>We couldn't submit your form. Please check your connection and try again.</p>
 
     <!-- Shown when this person already submitted the other form -->
@@ -1150,11 +1170,11 @@
       });
 
       nextBtn.addEventListener('click', function () {
-        if (validateCurrent() && current < total - 1) show(current + 1);
+        if (validateCurrent() && current < total - 1) { show(current + 1); label.focus({ preventScroll: true }); }
       });
 
       backBtn.addEventListener('click', function () {
-        if (current > 0) show(current - 1);
+        if (current > 0) { show(current - 1); (label.hidden ? nextBtn : label).focus({ preventScroll: true }); }
       });
 
       // Link to the TALO Notice of Rights (Beck notice). Change it in this one place.
@@ -1261,7 +1281,7 @@
         // Sent as plain text (JSON inside) so the browser doesn't need a
         // CORS preflight request, which Google Apps Script doesn't support.
         var payload = {};
-        new FormData(form).forEach(function (value, key) { payload[key] = value; });
+        new FormData(form).forEach(function (value, key) { if (!/^sig_\w+_mode$/.test(key)) payload[key] = value; });
         if (statusConfirmed) payload.confirm_status_change = true;
 
         fetch(SUBMIT_URL, {
@@ -1304,6 +1324,48 @@
 
       // Simple freehand signature pad (mouse, touch, and stylus via pointer events).
       function SignaturePad(canvas, errId) {
+        // The other way to sign: type your name (for anyone who can't draw with a mouse, finger, or stylus).
+        // It is turned into a picture like a drawn signature, so the records and the PDF work the same way.
+        var typeRadio = document.getElementById(canvas.id + '-type');
+        var drawRadio = document.getElementById(canvas.id + '-draw');
+        var typeBox = document.getElementById(canvas.id + '-type-box');
+        var drawBox = document.getElementById(canvas.id + '-draw-box');
+        var nameInput = document.getElementById(canvas.id + '-name');
+        function typedName() { return nameInput.value.replace(/\s+/g, ' ').trim(); }
+        function switchMode() {
+          typeBox.hidden = !typeRadio.checked;
+          drawBox.hidden = typeRadio.checked;
+          setErr(errId, false);
+          nameInput.removeAttribute('aria-invalid');
+          if (!typeRadio.checked) setup();
+        }
+        typeRadio.addEventListener('change', switchMode);
+        drawRadio.addEventListener('change', switchMode);
+        nameInput.addEventListener('input', function () {
+          if (isSigned()) { setErr(errId, false); nameInput.removeAttribute('aria-invalid'); }
+        });
+        function isSigned() { return typeRadio.checked ? typedName().length > 1 : hasInk; }
+        function typedPicture() {
+          var c = document.createElement('canvas');
+          c.width = 1200;
+          c.height = 320;
+          var t = c.getContext('2d');
+          t.fillStyle = '#ffffff';
+          t.fillRect(0, 0, c.width, c.height);
+          t.fillStyle = '#111111';
+          t.textBaseline = 'middle';
+          var size = 110, text = typedName();
+          do {
+            t.font = 'italic ' + size + 'px "Snell Roundhand", "Segoe Script", "Brush Script MT", Georgia, serif';
+            size -= 4;
+          } while (t.measureText(text).width > c.width - 80 && size > 20);
+          t.fillText(text, 40, 140, c.width - 80);
+          t.font = '30px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+          t.fillStyle = '#444444';
+          t.fillText('Signed electronically by typing: ' + text, 40, 275, c.width - 80);
+          return c.toDataURL('image/png');
+        }
+
         var ctx = canvas.getContext('2d');
         var drawing = false;
         var hasInk = false;
@@ -1362,9 +1424,13 @@
         canvas.addEventListener('pointercancel', end);
 
         return {
-          el: canvas,
           setup: setup,
-          hasInk: function () { return hasInk; },
+          signed: isSigned,
+          // Where to send someone who hasn't signed yet
+          target: function () {
+            if (typeRadio.checked) { nameInput.setAttribute('aria-invalid', 'true'); return nameInput; }
+            return drawRadio;
+          },
           clear: function () {
             ctx.save();
             ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1374,7 +1440,8 @@
           },
           // PNG with a white background so the ink is visible anywhere.
           data: function () {
-            if (!hasInk) return '';
+            if (!isSigned()) return '';
+            if (typeRadio.checked) return typedPicture();
             var tmp = document.createElement('canvas');
             tmp.width = canvas.width;
             tmp.height = canvas.height;
@@ -1406,12 +1473,12 @@
           setErr(errId, !pass);
           if (!pass) {
             ok = false;
-            if (!first) first = el;
+            if (!first) first = el.target ? el.target() : el;
           }
         }
 
         check(authBox.checked, 'auth-fsf-error', authBox);
-        check(memberPad.hasInk(), 'sig-member-error', memberPad.el);
+        check(memberPad.signed(), 'sig-member-error', memberPad);
 
         if (first) {
           first.focus({ preventScroll: true });
